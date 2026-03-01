@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TermChat — Terminal Chat</title>
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════ LOGIN OVERLAY ═══════════════════════ -->
+<div id="login-overlay">
+    <div id="login-card">
+        <pre id="login-ascii">
+ ████████╗███████╗██████╗ ███╗   ███╗
+    ██╔══╝██╔════╝██╔══██╗████╗ ████║
+    ██║   █████╗  ██████╔╝██╔████╔██║
+    ██║   ██╔══╝  ██╔══██╗██║╚██╔╝██║
+    ██║   ███████╗██║  ██║██║ ╚═╝ ██║
+    ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝
+   ██████╗██╗  ██╗ █████╗ ████████╗
+  ██╔════╝██║  ██║██╔══██╗╚══██╔══╝
+  ██║     ███████║███████║   ██║
+  ██║     ██╔══██║██╔══██║   ██║
+  ╚██████╗██║  ██║██║  ██║   ██║
+   ╚═════╝╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝  v2.0
+        </pre>
+        <div id="login-prompt">
+            <span class="prompt-arrow">➤</span>
+            <span class="login-label">Enter username:</span>
+        </div>
+        <div id="login-input-wrap">
+            <span class="cursor-prefix">$&gt;</span>
+            <input id="login-input" type="text" maxlength="20"
+                   placeholder="your_username" autocomplete="off" autocorrect="off"
+                   autocapitalize="off" spellcheck="false" />
+        </div>
+        <div id="login-error" class="hidden"></div>
+        <div id="login-hint">Press <kbd>Enter</kbd> to connect · 2-20 chars · letters, numbers, _ - . only</div>
+    </div>
+</div>
+
+<!-- ═══════════════════════ MAIN LAYOUT ═══════════════════════ -->
+<div id="app" class="hidden">
+
+    <!-- ── SIDEBAR ── -->
+    <aside id="sidebar">
+        <!-- Header -->
+        <div id="sidebar-header">
+            <div id="user-info">
+                <span id="my-dot">●</span>
+                <span id="my-username">...</span>
+            </div>
+            <div id="online-badge"><span id="online-count">0</span> online</div>
+        </div>
+
+        <!-- Nav Tabs -->
+        <div id="sidebar-tabs">
+            <button class="tab-btn active" data-tab="rooms-tab">Rooms</button>
+            <button class="tab-btn" data-tab="users-tab">Users</button>
+        </div>
+
+        <!-- Rooms Tab -->
+        <div id="rooms-tab" class="tab-panel">
+            <div class="sidebar-section-title">── CHANNELS ──</div>
+            <div id="rooms-list"></div>
+            <div class="sidebar-section-title">── QUICK JOIN ──</div>
+            <div id="quick-join">
+                <input id="quick-join-input" type="text" placeholder="room-name" maxlength="30" />
+                <button id="quick-join-btn">JOIN</button>
+            </div>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="users-tab" class="tab-panel hidden">
+            <div class="sidebar-section-title">── ONLINE USERS ──</div>
+            <div id="users-list"></div>
+        </div>
+
+        <!-- Tracker Link -->
+        <div id="sidebar-footer">
+            <a href="/tracker" target="_blank" id="tracker-link">🗺️ Open Live Tracker</a>
+        </div>
+    </aside>
+
+    <!-- ── MAIN CHAT AREA ── -->
+    <main id="chat-area">
+
+        <!-- Chat Header -->
+        <div id="chat-header">
+            <div id="chat-header-left">
+                <span id="room-hash">#</span>
+                <span id="current-room-name">global</span>
+                <span id="room-user-count" class="room-count">(0)</span>
+            </div>
+            <div id="chat-header-right">
+                <span id="connection-status" class="status-dot connected"></span>
+                <span id="connection-text">Connected</span>
+            </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="messages"></div>
+
+        <!-- Typing Indicator -->
+        <div id="typing-indicator"></div>
+
+        <!-- Input Area -->
+        <div id="input-area">
+            <div id="input-prefix">
+                <span id="input-room-label">#global</span>
+                <span id="input-arrow"> ❯ </span>
+            </div>
+            <input id="msg-input" type="text"
+                   placeholder='Type a message or /help for commands...'
+                   autocomplete="off" autocorrect="off"
+                   autocapitalize="off" spellcheck="false" />
+            <button id="send-btn">SEND</button>
+        </div>
+
+    </main>
+
+</div>
+
+<!-- ═══════════════════════ VIDEO CALL OVERLAY ═══════════════════════ -->
+<div id="video-overlay" class="hidden">
+    <div id="video-container">
+        <div id="video-header">
+            <span id="video-call-title">📹 Video Call</span>
+            <div id="video-call-info">
+                <span id="video-peer-name"></span>
+                <span id="call-status-text">Connecting...</span>
+            </div>
+        </div>
+        <div id="video-grid">
+            <div id="remote-video-wrap">
+                <video id="remote-video" autoplay playsinline></video>
+                <div id="remote-label">Remote</div>
+                <div id="no-video-placeholder">
+                    <div class="placeholder-icon">👤</div>
+                    <div class="placeholder-text">Waiting for video...</div>
+                </div>
+            </div>
+            <div id="local-video-wrap">
+                <video id="local-video" autoplay playsinline muted></video>
+                <div id="local-label">You</div>
+            </div>
+        </div>
+        <div id="video-controls">
+            <button id="btn-mute" class="ctrl-btn" title="Mute/Unmute">🎙️</button>
+            <button id="btn-cam" class="ctrl-btn" title="Camera On/Off">📷</button>
+            <button id="btn-end-call" class="ctrl-btn end-btn" title="End Call">📵</button>
+            <button id="btn-fullscreen" class="ctrl-btn" title="Fullscreen">⛶</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════ INCOMING CALL OVERLAY ═══════════════════════ -->
+<div id="incoming-call-overlay" class="hidden">
+    <div id="incoming-call-card">
+        <div id="incoming-call-icon">📞</div>
+        <div id="incoming-call-title">Incoming Video Call</div>
+        <div id="incoming-caller-name"></div>
+        <div id="incoming-call-actions">
+            <button id="btn-accept-call" class="accept-btn">✅ Accept</button>
+            <button id="btn-reject-call" class="reject-btn">❌ Decline</button>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
+<script src="/js/script.js"></script>
+</body>
+</html>
